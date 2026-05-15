@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Stok Pupuk Subsidi</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navigasi utama">
+        <div class="brand">
+          <div class="brand-mark">SP</div>
+          <div>
+            <strong>Stok Pupuk</strong>
+            <span>Dashboard Gudang</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <a class="active" href="#dashboard">Dashboard</a>
+          <a href="#upload">Upload SAP</a>
+          <a href="#cctv">CCTV Gudang</a>
+          <a href="#audit">Audit Trail</a>
+        </nav>
+
+        <div class="side-note">
+          <span>Status sistem</span>
+          <strong>Sinkron data aktif</strong>
+          <small>Update terakhir 23:18 WIB</small>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Satu sumber kebenaran</p>
+            <h1>Monitoring stok Urea dan NPK per gudang</h1>
+          </div>
+          <div class="user-chip">
+            <span>Admin Regional</span>
+            <strong>AR</strong>
+          </div>
+        </header>
+
+        <section class="toolbar" aria-label="Filter dashboard">
+          <label class="search-box">
+            <span>Cari gudang</span>
+            <input id="searchInput" type="search" placeholder="Nama atau kode gudang" />
+          </label>
+          <label>
+            <span>Tanggal</span>
+            <input id="dateInput" type="date" value="2026-05-07" />
+          </label>
+          <div class="segmented" role="group" aria-label="Filter jenis pupuk">
+            <button class="active" data-fertilizer="all">Semua</button>
+            <button data-fertilizer="Urea">Urea</button>
+            <button data-fertilizer="NPK">NPK</button>
+          </div>
+          <button class="primary-action" id="exportBtn">Unduh PPT</button>
+        </section>
+
+        <section class="summary-grid" id="summaryGrid" aria-label="Ringkasan stok"></section>
+
+        <section class="content-grid" id="dashboard">
+          <div class="panel stock-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Dashboard stok gudang</p>
+                <h2 id="drillTitle">Ringkasan per provinsi</h2>
+              </div>
+              <span id="resultCount">0 gudang</span>
+            </div>
+            <div class="drillbar" id="drillbar">
+              <button class="ghost-btn" id="backBtn" type="button">Kembali</button>
+              <span id="breadcrumbLabel">Provinsi</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr id="stockHeadRow">
+                    <th>Wilayah</th>
+                    <th>Gudang</th>
+                    <th>Stok Fisik</th>
+                    <th>Outstanding SO</th>
+                    <th>Admin Tanpa Intransit</th>
+                    <th>Intransit</th>
+                    <th>Stok Admin</th>
+                  </tr>
+                </thead>
+                <tbody id="stockRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="panel cctv-panel" id="cctv">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Galeri CCTV</p>
+                <h2 id="cctvTitle">Foto gudang</h2>
+              </div>
+              <button class="ghost-btn" id="zoomBtn">Zoom</button>
+            </div>
+            <div class="camera-grid" id="cameraGrid"></div>
+            <p class="cctv-help" id="cctvHelp">Pilih gudang pada tabel, lalu upload maksimal 2 foto CCTV untuk gudang tersebut.</p>
+            <div class="verification-card">
+              <span>Verifikasi hari ini</span>
+              <strong id="verifiedCount">0/0 gudang lengkap</strong>
+              <div class="progress"><span id="verifiedBar"></span></div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="lower-grid">
+          <div class="panel upload-panel" id="upload">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Mesin upload & hitung</p>
+                <h2>Validasi file SAP</h2>
+              </div>
+              <span class="status-pill">Siap proses</span>
+            </div>
+
+            <div class="upload-grid">
+              <label class="dropzone">
+                <input id="mb52Input" type="file" accept=".csv,.xlsx" />
+                <strong>MB52</strong>
+                <span id="mb52FileLabel">Tarik file stok fisik CSV/XLSX atau pilih dari komputer</span>
+              </label>
+              <label class="dropzone">
+                <input id="soInput" type="file" accept=".csv,.xlsx" />
+                <strong>zsd_sodo</strong>
+                <span id="soFileLabel">Tarik file outstanding SO CSV/XLSX atau pilih dari komputer</span>
+              </label>
+              <label class="dropzone">
+                <input id="cctvInput" type="file" accept="image/*" multiple />
+                <strong>Foto CCTV</strong>
+                <span>Maksimal 2 foto per gudang per tanggal</span>
+              </label>
+              <label class="dropzone">
+                <input id="masterInput" type="file" accept=".csv" />
+                <strong>Master Gudang</strong>
+                <span id="masterFileLabel">Master otomatis: master-gudang.csv</span>
+              </label>
+            </div>
+
+            <div class="upload-actions">
+              <button class="primary-action" id="processBtn">Proses File SAP</button>
+              <span id="processHint">Upload MB52 dan zsd_sodo CSV/XLSX untuk mengganti data dummy.</span>
+            </div>
+
+            <div class="validation-panel" id="validationPanel">
+              <div class="validation-empty">Belum ada file yang diproses.</div>
+            </div>
+
+            <div class="pipeline">
+              <div><span>1</span> Validasi format</div>
+              <div><span>2</span> Ekstraksi data</div>
+              <div><span>3</span> Kalkulasi stok</div>
+              <div><span>4</span> Simpan audit</div>
+            </div>
+          </div>
+
+          <div class="panel audit-panel" id="audit">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Log aktivitas</p>
+                <h2>Audit trail terbaru</h2>
+              </div>
+              <button class="ghost-btn">Lihat semua</button>
+            </div>
+            <div class="audit-list" id="auditList"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="master-gudang-data.js"></script>
+    <script src="pptx-template-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
